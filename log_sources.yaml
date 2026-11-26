@@ -1,0 +1,156 @@
+# Logging call sites indexed by log_index.py. For each source: the files to scan and the
+# logging APIs with the position of their format argument (0-based), its style, and the
+# level (fixed, or read from an argument through level_map). Signatures are taken from the
+# API definitions noted in `evidence`.
+#
+#   calls:    plain calls / macros NAME(...)
+#   methods:  member calls OBJ.NAME(...) / OBJ->NAME(...) where OBJ matches `object`
+
+oai/openairinterface5g:
+  include: ["**/*.c", "**/*.h", "**/*.cpp"]
+  exclude: ["*/tests/*", "*/test/*", "*unitTests*", "*/doc/*", "cmake_targets/*"]
+  style: printf
+  evidence: "common/utils/LOG/log.h:337-465 LOG_x(c, fmt, ...) (LOG_F is LOG_I); common/utils/assertions.h:40; nfapi/open-nFAPI/common/public_inc/debug.h:15"
+  calls:
+    LOG_E: {fmt: 1, component: 0, level: error}
+    LOG_W: {fmt: 1, component: 0, level: warning}
+    LOG_A: {fmt: 1, component: 0, level: info}
+    LOG_I: {fmt: 1, component: 0, level: info}
+    LOG_F: {fmt: 1, component: 0, level: info}
+    LOG_D: {fmt: 1, component: 0, level: debug}
+    LOG_T: {fmt: 1, component: 0, level: trace}
+    AssertFatal: {fmt: 1, level: fatal}
+    NFAPI_TRACE:
+      fmt: 1
+      level_arg: 0
+      level_map: {NFAPI_TRACE_ERROR: error, NFAPI_TRACE_WARN: warning, NFAPI_TRACE_NOTE: info,
+                  NFAPI_TRACE_INFO: info, NFAPI_TRACE_DEBUG: debug}
+
+aerial/aerial-cuda-accelerated-ran:
+  include: ["cuPHY-CP/**/*.cpp", "cuPHY-CP/**/*.hpp", "cuPHY-CP/**/*.h", "cuPHY/**/*.cpp",
+            "cuPHY/**/*.hpp", "cuPHY/**/*.h", "aerial_common/**/*.hpp"]
+  exclude: ["*/test/*", "*/tests/*", "*/unit_test*", "*/examples/*", "cuPHY-CP/testMAC/*",
+            "cuPHY-CP/ru-emulator/*", "cuPHY/nvlog/include/*"]
+  style: fmt
+  evidence: "cuPHY/nvlog/include/nvlog_fmt.hpp:133-151 NVLOG{D,I,W,C}_FMT(component, fmt, ...), NVLOG{E,F}_FMT(component, event, fmt, ...)"
+  calls:
+    NVLOGF_FMT: {fmt: 2, component: 0, level: fatal}
+    NVLOGE_FMT: {fmt: 2, component: 0, level: error}
+    NVLOGW_FMT: {fmt: 1, component: 0, level: warning}
+    NVLOGC_FMT: {fmt: 1, component: 0, level: info}
+    NVLOGI_FMT: {fmt: 1, component: 0, level: info}
+    NVLOGI_FMT_EVT: {fmt: 2, component: 0, level: info}
+    NVLOGD_FMT: {fmt: 1, component: 0, level: debug}
+    NVLOGV_FMT: {fmt: 1, component: 0, level: trace}
+
+ocudu/ocudu: &ocudu
+  include: ["lib/**/*.cpp", "lib/**/*.h", "include/**/*.h", "apps/**/*.cpp", "apps/**/*.h"]
+  exclude: ["external/*", "*/tests/*", "*/test/*"]
+  style: fmt
+  evidence: "include/ocudu/support/error_handling.h:49 report_error(fmt, ...); include/ocudu/support/ocudu_assert.h:78 ocudu_assert(cond, fmt, ...); srslog logger channels error/warning/info/debug(fmt, ...)"
+  calls:
+    report_fatal_error: {fmt: 0, level: fatal}
+    report_error: {fmt: 0, level: fatal}
+    ocudu_assert: {fmt: 1, level: fatal}
+    ocudu_sanity_check: {fmt: 1, level: fatal}
+  methods:
+    object: "\\w*logger\\w*"
+    names: {error: error, warning: warning, info: info, debug: debug}
+    fmt: 0
+
+ocudu/OCUDU-RAN__fapi_split: *ocudu
+ocudu/OCUDU-RAN__xFAPI_Aerial_support: *ocudu
+
+xfapi/xFAPI:
+  include: ["src/**/*.c", "src/**/*.h", "src/**/*.cpp"]
+  exclude: ["src/ipc/nfapi/*"]      # copied OAI headers (sync_nfapi.sh), indexed under OAI
+  style: printf
+  evidence: "src/utils/logs/unified_logger.h:51-62 SM_Logs(level, module, fmt, ...)"
+  calls:
+    SM_Logs:
+      fmt: 2
+      component: 1
+      level_arg: 0
+      level_map: {LOG_CRTERR: fatal, LOG_ERROR: error, LOG_WARN: warning, LOG_INFO: info,
+                  LOG_DEBUG: debug, LOG_SUPER: trace}
+
+# ---------------------------------------------------------------- 5G cores
+# A key with a wildcard names every fetched repo it matches.
+
+oai/oai-cn5g-*:
+  include: ["**/*.cpp", "**/*.hpp", "**/*.h", "**/*.c"]
+  exclude: ["*/test/*", "*/tests/*", "build/*", "*/build/*"]
+  style: printf
+  evidence: "oai-cn5g-common-src logger: Logger::<module>().<level>(fmt, ...), printf-style"
+  methods:
+    object: "Logger::\\w+\\(\\)"
+    names: {trace: trace, debug: debug, info: info, startup: info, warn: warning, error: error, critical: fatal}
+    fmt: 0
+
+# Go cores: logrus (free5GC) / zap sugared (SD-Core, Ella) loggers named *Log / *Logger /
+# log; fmt.Errorf and t.Fatalf are not logging and do not match the object pattern.
+free5gc/*: &go_logs
+  include: ["**/*.go"]
+  exclude: ["*_test.go", "*/test/*", "vendor/*"]
+  style: printf
+  evidence: "logger.<NF>Log.Infof(fmt, ...) etc.; non-f variants take a literal message"
+  methods:
+    object: "(?:\\w+\\.)*\\w*(?:Log|Logger|log|logger)"
+    names: {Tracef: trace, Debugf: debug, Infof: info, Warnf: warning, Warningf: warning, Errorf: error, Fatalf: fatal, Panicf: fatal, Debug: debug, Info: info, Warn: warning, Error: error, Fatal: fatal}
+    fmt: 0
+
+sdcore/*: *go_logs
+ella/core: *go_logs
+
+eupf/eupf:
+  include: ["**/*.go"]
+  exclude: ["*_test.go"]
+  style: printf
+  evidence: "zerolog: log.<Level>().Msgf(fmt, ...) / .Msg(text)"
+  methods:
+    object: "log\\.(?:Trace|Debug|Info|Warn|Error|Fatal|Panic)\\(\\)"
+    names: {Msgf: info, Msg: info}
+    object_levels: {Trace: trace, Debug: debug, Info: info, Warn: warning, Error: error, Fatal: fatal, Panic: fatal}
+    fmt: 0
+
+open5gs/open5gs:
+  include: ["src/**/*.c", "src/**/*.h", "lib/**/*.c", "lib/**/*.h"]
+  exclude: ["tests/*"]
+  style: printf
+  evidence: "lib/core/ogs-log.h:36-38 ogs_<level>(fmt, ...) -> ogs_log_message"
+  calls:
+    ogs_fatal: {fmt: 0, level: fatal}
+    ogs_error: {fmt: 0, level: error}
+    ogs_warn: {fmt: 0, level: warning}
+    ogs_info: {fmt: 0, level: info}
+    ogs_debug: {fmt: 0, level: debug}
+    ogs_trace: {fmt: 0, level: trace}
+
+magma/magma:
+  include: ["lte/gateway/c/**/*.c", "lte/gateway/c/**/*.cpp", "lte/gateway/c/**/*.h",
+            "**/*.go"]
+  exclude: ["*/test/*", "*/tests/*", "*_test.go", "*/mocks/*"]
+  style: printf
+  evidence: "lte/gateway/c/core/oai/common/log.h:401-584 OAILOG_<LEVEL>(proto, fmt, ...), OAILOG_<LEVEL>_UE(proto, ue_id, fmt, ...); Go: glog"
+  calls:
+    OAILOG_EMERGENCY: {fmt: 1, component: 0, level: fatal}
+    OAILOG_ALERT: {fmt: 1, component: 0, level: fatal}
+    OAILOG_CRITICAL: {fmt: 1, component: 0, level: fatal}
+    OAILOG_ERROR: {fmt: 1, component: 0, level: error}
+    OAILOG_WARNING: {fmt: 1, component: 0, level: warning}
+    OAILOG_NOTICE: {fmt: 1, component: 0, level: info}
+    OAILOG_INFO: {fmt: 1, component: 0, level: info}
+    OAILOG_DEBUG: {fmt: 1, component: 0, level: debug}
+    OAILOG_TRACE: {fmt: 1, component: 0, level: trace}
+    OAILOG_ALERT_UE: {fmt: 2, component: 0, level: fatal}
+    OAILOG_CRITICAL_UE: {fmt: 2, component: 0, level: fatal}
+    OAILOG_ERROR_UE: {fmt: 2, component: 0, level: error}
+    OAILOG_WARNING_UE: {fmt: 2, component: 0, level: warning}
+    OAILOG_INFO_UE: {fmt: 2, component: 0, level: info}
+    OAILOG_DEBUG_UE: {fmt: 2, component: 0, level: debug}
+    OAILOG_TRACE_UE: {fmt: 2, component: 0, level: trace}
+  methods:
+    object: "glog"
+    names: {Infof: info, Warningf: warning, Errorf: error, Fatalf: fatal, Info: info, Warning: warning, Error: error, Fatal: fatal}
+    fmt: 0
+
