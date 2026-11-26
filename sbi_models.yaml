@@ -1,0 +1,11 @@
+# Where each 5G core keeps the models it (de)serialises SBI messages with, and how to read
+# them (glob: one pattern or a list). go: structs with `json:"key"` tags; c: Open5GS cJSON (de)serialisers named after the
+# model; cpp: nlohmann::json to_json/from_json with j["key"].
+# Go cores: the openapi version their NFs pin in go.mod (go_deps.py)
+free5gc/openapi@v1.3.1-0.20261014070323-89accd9890ce: {lang: go, glob: "models/*.go"}   # amf, smf, ...
+sdcore/openapi@v2.3.0: {lang: go, glob: "models/*.go"}                                  # all SD-Core NFs
+# Ella runs its NFs in one process: only roaming (SEPP, N32) speaks SBI JSON.
+ella/core:             {lang: go,  glob: ["internal/roaming/**/*.go", "internal/sepp/**/*.go"]}
+magma/magma:           {lang: go,  glob: "feg/gateway/sbi/specs/**/*.gen.go"}
+open5gs/open5gs:       {lang: c,   glob: "lib/sbi/openapi/model/*.c"}
+oai/oai-cn5g-common-src: {lang: cpp, glob: "model/*.cpp"}
