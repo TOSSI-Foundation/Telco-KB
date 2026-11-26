@@ -1,0 +1,118 @@
+# Code that serializes FAPI structs to the SCF wire, used as evidence for
+# vendor bindings: the order in which a pack function writes struct members is
+# that implementation's own statement of which member is which wire field.
+#
+#   profile: the fapi_roots.yaml profile whose struct layouts the members belong to
+#   files:   source files and the extra defines their build target adds
+
+oai/openairinterface5g:
+  language: c
+  std: gnu11
+  include:
+    - .
+    - nfapi/open-nFAPI/nfapi/public_inc
+    - nfapi/open-nFAPI/nfapi/inc
+    - nfapi/open-nFAPI/common/public_inc
+    - nfapi/open-nFAPI/fapi/inc
+    - common/utils
+  push_functions:            # width in bits, signed
+    push8: [8, false]
+    push16: [16, false]
+    push32: [32, false]
+    push64: [64, false]
+    pushs8: [8, true]
+    pushs16: [16, true]
+    pushs32: [32, true]
+    pusharray8: [8, false]
+    pusharray16: [16, false]
+    pusharray32: [32, false]
+    pusharrays8: [8, true]
+    pusharrays16: [16, true]
+    pusharrays32: [32, true]
+  profiles:
+    aerial:
+      layout_profile: aerial
+      evidence: "nfapi/open-nFAPI/fapi/CMakeLists.txt:23-25 (OAI_AERIAL)"
+      files:
+        nfapi/open-nFAPI/fapi/src/nr_fapi_p7.c:
+          defines: {MAX_NUM_CCs: "1", T_TRACER: "", ENABLE_AERIAL: ""}
+        nfapi/open-nFAPI/fapi/src/nr_fapi_p5.c:
+          defines: {MAX_NUM_CCs: "1", T_TRACER: "", ENABLE_AERIAL: "", ENABLE_10_04: ""}
+    default:
+      layout_profile: default
+      evidence: "nfapi/open-nFAPI/fapi/CMakeLists.txt:26-28 (not OAI_AERIAL)"
+      files:
+        nfapi/open-nFAPI/fapi/src/nr_fapi_p7.c:
+          defines: {MAX_NUM_CCs: "1", T_TRACER: ""}
+        nfapi/open-nFAPI/fapi/src/nr_fapi_p5.c:
+          defines: {MAX_NUM_CCs: "1", T_TRACER: "", ENABLE_10_02: ""}
+
+# OCUDU fork serializer (C++, writer style): w.write_u16(pdu.x), serialize(w, pdu.y).
+# Template helpers are described by what their bodies write
+# (lib/fapi/serialization/fapi_serializer_common.h, lines given per helper).
+ocudu/OCUDU-RAN__fapi_split: &ocudu_fork_serializer
+  language: c++
+  std: c++17
+  style: writer
+  include:
+    - .
+    - include
+    - external
+    - external/fmt/include
+  write_methods:              # buffer_writer methods: width in bits, signed
+    write_u8: [8, false]
+    write_i8: [8, true]
+    write_bool: [8, false]
+    write_u16: [16, false]
+    write_i16: [16, true]
+    write_u32: [32, false]
+    write_i32: [32, true]
+    write_u64: [64, false]
+    write_i64: [64, true]
+    write_float: [32, true]
+    write_double: [64, true]
+    write_bytes: [8, false]
+  helpers:
+    interval:         {lines: "122-135", writes: [[start, sizeof_T], [stop, sizeof_T]]}
+    bounded_bitset:   {lines: "160-175", writes: [[size, 32], [chunks, 64, loop]]}
+    std_bitset:       {lines: "195-200", writes: [[value, 64]]}
+    serialize_optional:        {lines: "209-218", writes: [[has_value, 8]], then: value}
+    serialize_static_vector:   {lines: "234-242", writes: [[size, 16]], then: elements}
+    serialize_static_vector_u8:  {lines: "256-264", writes: [[size, 16], [elements, 8, loop]]}
+    serialize_static_vector_u16: {lines: "283-291", writes: [[size, 16], [elements, 16, loop]]}
+    serialize_vector:          {lines: "308-316", writes: [[size, 32]], then: elements}
+    serialize_span_u8:         {lines: "331-337", writes: [[size, 32], [elements, 8, loop]]}
+    serialize_enum_u8:         {lines: "354-355", writes: [[value, 8]]}
+    serialize_enum_u16:        {lines: "360-361", writes: [[value, 16]]}
+  read_methods:               # buffer_reader methods (deserializers)
+    read_u8: [8, false]
+    read_i8: [8, true]
+    read_bool: [8, false]
+    read_u16: [16, false]
+    read_i16: [16, true]
+    read_u32: [32, false]
+    read_i32: [32, true]
+    read_u64: [64, false]
+    read_i64: [64, true]
+    read_float: [32, true]
+    read_bytes: [8, false]
+  reader_helper_names:        # deserialize_* helpers read what the serialize_* ones write
+    serialize_optional: deserialize_optional          # lines 220-231
+    serialize_static_vector: deserialize_static_vector  # 244-253
+    serialize_static_vector_u8: deserialize_static_vector_u8   # 266-280 (drains extra bytes)
+    serialize_static_vector_u16: deserialize_static_vector_u16 # 293-305 (drains extra values)
+    serialize_vector: deserialize_vector                # 318-327
+    serialize_span_u8: deserialize_span_u8              # 339-347
+    serialize_enum_u8: deserialize_enum_u8              # 357-358
+    serialize_enum_u16: deserialize_enum_u16            # 363-364
+  profiles:
+    default:
+      layout_profile: default
+      evidence: "lib/fapi/serialization/CMakeLists.txt (no compile definitions)"
+      files:
+        lib/fapi/serialization/fapi_serializer_p5.cpp: {defines: {}}
+        lib/fapi/serialization/fapi_serializer_p7_dl.cpp: {defines: {}}
+        lib/fapi/serialization/fapi_serializer_p7_ul.cpp: {defines: {}}
+        lib/fapi/serialization/fapi_serializer_p7_ind.cpp: {defines: {}}
+
+ocudu/OCUDU-RAN__xFAPI_Aerial_support: *ocudu_fork_serializer
