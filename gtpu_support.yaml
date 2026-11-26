@@ -1,0 +1,119 @@
+# Where each UPF / gNB implements GTP-U (TS 29.281) and the NG-U PDU Session Container
+# (TS 38.415) it carries in extension header 0x85. gtpu_support.py reads it.
+#   role:    upf (sends DL frames, handles UL) or ran (the reverse); the default frame when a
+#            site names neither dl nor ul
+#   glob:    the GTP-U code scanned for sites
+#   consts:  {glob, re (name, value), kind: msg | ext | ie | pdu_type, block?: regex whose
+#            group 1 is searched, prefix?: how the code spells the constant (scoped enums)}
+#   members: {regex: frame field}: PDU Session Container fields as code members, in `frames`
+#   literals: {re (group 1 = value), kind}: values written without a constant
+# A constant compared (==, !=, case) is handled; assigned or passed is sent. A member set or
+# packed is sent, read or unpacked is handled (function names decode/parse/rx/... win).
+# Magma's 5G UPF forwards through OVS GTP tunnel ports (no GTP-U code in the repo); free5GC's
+# go-upf drives the gtp5g kernel module (free5gc/gtp5g, the version its README pairs, not pinned
+# in go.mod). go-gtp is only used by free5GC/SD-Core N3IWF and TNGF.
+
+open5gs/open5gs:
+  role: upf
+  glob: ["lib/gtp/v2/path.c", "lib/gtp/v2/build.c", "lib/gtp/util.c", "src/upf/gtp-path.c"]
+  consts:
+    - {glob: "lib/gtp/v2/message.h", re: '#define (OGS_GTPU_MSGTYPE_\w+)\s+(\d+)', kind: msg}
+    - {glob: "lib/gtp/v2/types.h", re: '#define (OGS_GTP2_EXTENSION_HEADER_TYPE_\w+) (0x\w+)', kind: ext}
+    - {glob: "lib/gtp/v2/types.h", re: '#define (OGS_GTP2_EXTENSION_HEADER_PDU_TYPE_\w+) (\d+)', kind: pdu_type}
+  frames: ["lib/gtp/v2/path.c", "lib/gtp/v2/build.c", "lib/gtp/util.c"]
+  members: {'\.(qos_flow_identifier)\b': QoS_Flow_Identifier, '\.(reflective_qos_indicator)\b': Reflective_QoS_Indicator,
+            '\.(paging_policy_presence)\b': Paging_Policy_Presence, '\.(pdu_type)\b': PDU_Type}
+
+free5gc/gtp5g:
+  role: upf
+  glob: ["src/gtpu/*.c", "src/pfcp/pdr.c"]
+  consts:
+    - {glob: "include/gtp.h", re: '#define (GTPV1_MSG_TYPE_\w+)\s+(\d+)', kind: msg}
+    - {glob: "include/gtp.h", re: '#define (GTPV1_NEXT_EXT_HDR_TYPE_\w+)\s+(0x\w+)', kind: ext}
+    - {glob: "include/gtp.h", re: '#define (GTPV1_IE_\w+)\s+(\d+)', kind: ie}
+    - {glob: "include/gtp.h", re: '#define (PDU_SESSION_INFO_TYPE\d)\s+(0x\w+)', kind: pdu_type}
+  frames: ["src/gtpu/*.c"]
+  members: {'\.(spare_qfi|ppp_rqi_qfi)\b': QoS_Flow_Identifier}
+  literals: [{re: 'next_ehdr_type = (0x85)', kind: ext}]
+
+sdcore/upf:
+  role: upf
+  glob: ["bess/core/modules/gtpu_*.cc", "bess/core/modules/gtpu_*.h"]
+  consts:
+    - {glob: "bess/core/utils/gtp.h", re: '#define (GTPU_ECHO_REQUEST|GTPU_ECHO_RESPONSE|GTP_GPDU)\s+(0x\w+)', kind: msg}
+    - {glob: "bess/core/utils/gtp.h", re: '#define (GTPU_ECHO_RECOVERY)\s+(\d+)', kind: ie}
+    - {glob: "bess/core/utils/gtp.h", re: '#define (EXT_TYPE_\w+)\s+(0x\w+)', kind: ext}
+  frames: ["bess/core/modules/gtpu_encap.cc", "bess/core/modules/gtpu_parser.cc", "bess/core/utils/gtp.h"]
+  members: {'(?:->|\.)(qfi)\b': QoS_Flow_Identifier, '(?:->|\.)(pdu_type)\b': PDU_Type,
+            '(?:->|\.)(rqi)\b': Reflective_QoS_Indicator, '(?:->|\.)(ppp)\b': Paging_Policy_Presence}
+
+eupf/eupf:
+  role: upf
+  glob: ["cmd/ebpf/xdp/**/*.c", "cmd/ebpf/xdp/**/*.h", "cmd/core/gtp_path_manager.go"]
+  consts:
+    - {glob: "cmd/ebpf/xdp/utils/gtpu.h", re: '#define (GTPU_(?!EXT|UDP)\w+) \((\d+)\)', kind: msg}
+    - {glob: "cmd/ebpf/xdp/utils/gtpu.h", re: '#define (GTPU_EXT_TYPE_\w+) \((0x\w+)\)', kind: ext}
+    - {glob: "cmd/ebpf/xdp/utils/gtpu.h", re: '#define (PDU_SESSION_CONTAINER_PDU_TYPE_\w+) \((0x\w+)\)', kind: pdu_type}
+  frames: ["cmd/ebpf/xdp/utils/gtp_utils.h", "cmd/ebpf/xdp/utils/gtpu.h"]
+  members: {'->(qfi)\b': QoS_Flow_Identifier, '->(rqi)\b': Reflective_QoS_Indicator, '->(pdu_type)\b': PDU_Type}
+  literals: [{re: 'recovery->type = (14)\b', kind: ie},
+             {re: 'MessageType:\s*(\d+)', kind: msg}, {re: 'MessageType\s*[!=]=\s*(\d+)', kind: msg}]
+
+ella/core:
+  role: upf
+  glob: ["internal/upf/ebpf/bpf/**/*.c", "internal/upf/ebpf/bpf/**/*.h", "internal/upf/engine/*.go"]
+  consts:
+    - {glob: "internal/upf/ebpf/bpf/utils/gtpu.h", re: '#define (GTPU_(?!EXT|UDP)\w+) \((\d+)\)', kind: msg}
+    - {glob: "internal/upf/ebpf/bpf/utils/gtpu.h", re: '#define (GTPU_EXT_TYPE_\w+) \((0x\w+)\)', kind: ext}
+    - {glob: "internal/upf/ebpf/bpf/utils/gtpu.h", re: '#define (PDU_SESSION_CONTAINER_PDU_TYPE_\w+) \((0x\w+)\)', kind: pdu_type}
+    - {glob: "internal/upf/engine/*.go", re: '^\s*(gtpuMsg\w+)\s*=\s*(0x\w+|\d+)', kind: msg}
+  frames: ["internal/upf/ebpf/bpf/utils/gtp.h", "internal/upf/ebpf/bpf/utils/gtpu.h"]
+  members: {'->(qfi)\b': QoS_Flow_Identifier, '->(rqi)\b': Reflective_QoS_Indicator, '->(pdu_type)\b': PDU_Type}
+  literals: [{re: 'recovery->type = (14)\b', kind: ie}]
+
+oai/oai-cn5g-upf:
+  role: upf
+  glob: ["src/gtpv1u/gtpv1u.cpp", "src/upf_app/kernel/**/*.c", "src/upf_app/kernel/**/*.h",
+         "src/upf_app/simpleswitch/*.cpp"]
+  consts:
+    - {glob: "src/common-src/3gpp/3gpp_29.281.h", re: '#define (GTPU_(?:ECHO_\w+|ERROR_INDICATION|SUPPORTED_\w+|END_MARKER|G_PDU)) \((\d+)\)', kind: msg}
+    - {glob: "src/common-src/3gpp/3gpp_29.281.h", re: '#define (GTPU_PDU_SESSION_CONTAINER|GTPU_NO_MORE_EXTENSION_HEADER) \((\d+)\)', kind: ext}
+    - {glob: "src/common-src/3gpp/3gpp_29.281.h", re: '#define (GTPU_IE_\w+) (\d+)', kind: ie}
+    - {glob: "src/common-src/3gpp/3gpp_29.281.h", re: '#define (GTPU_(?:DL|UL)_PDU_SESSION_INFORMATION) \((\d+)\)', kind: pdu_type}
+    - {glob: "src/upf_app/kernel/protocols/gtpu.h", re: '#define (GTPU_ECHO_\w+) \((\d+)\)', kind: msg}
+    - {glob: "src/upf_app/kernel/protocols/gtpu.h", re: '#define (GTP_NEXT_EXT_TYPE) (0x\w+)', kind: ext}
+  frames: ["src/gtpv1u/gtpv1u.cpp", "src/upf_app/kernel/protocols/gtpu.h", "src/upf_app/kernel/xdp/xdp_far_apply_kern.c"]
+  members: {'->(qfi)\b': QoS_Flow_Identifier, '->(pdu_type)\b': PDU_Type}
+
+oai/openairinterface5g:
+  role: ran
+  glob: ["openair3/ocp-gtpu/gtp_itf.cpp", "openair3/ocp-gtpu/gtpu_extensions.c"]
+  consts:
+    - {glob: "openair3/ocp-gtpu/gtp_itf.cpp", re: '#define (GTP_(?:ECHO_REQ|ECHO_RSP|ERROR_INDICATION|SUPPORTED_EXTENSION_HEADER_INDICATION|END_MARKER|GPDU)) \((\d+)\)', kind: msg}
+    - {glob: "openair3/ocp-gtpu/gtp_itf.cpp", re: '#define (PDU_SESSION_CONTAINER|NR_RAN_CONTAINER|NO_MORE_EXT_HDRS) \((0x\w+|\d+)\)', kind: ext}
+    - {glob: "openair3/ocp-gtpu/gtpu_extensions.c", re: '#define (PDU_SESSION_CONTAINER|NR_RAN_CONTAINER)\s+(0x\w+)', kind: ext}
+  frames: ["openair3/ocp-gtpu/gtp_itf.cpp", "openair3/ocp-gtpu/gtpu_extensions.c"]
+  members: {'(?:->|\.)(qfi|QFI)\b': QoS_Flow_Identifier, '(?:->|\.)(qmp)\b': QoS_Monitoring_Packet,
+            '(?:->|\.)(snp)\b': Sequence_Number_Presence, '(?:->|\.)(PDU_type|pdu_type)\b': PDU_Type,
+            '(?:->|\.)(rqi|RQI|Reflective_QoS_activation)\b': Reflective_QoS_Indicator, '(?:->|\.)(ppp|PPP)\b': Paging_Policy_Presence}
+
+ocudu/ocudu:
+  role: ran
+  glob: ["lib/gtpu/*.cpp", "lib/gtpu/*.h", "lib/psup/psup_packing.cpp"]
+  consts:
+    - {glob: "lib/gtpu/gtpu_pdu.h", re: 'constexpr unsigned (GTPU_MSG_\w+)\s*=\s*(\d+);', kind: msg}
+    - {glob: "lib/gtpu/gtpu_pdu.h", block: 'enum class gtpu_extension_header_type[^{]*\{(.*?)\};',
+       re: '^\s*(\w+) = (0b[01]+),', kind: ext, prefix: 'gtpu_extension_header_type::'}
+    - {glob: "lib/gtpu/gtpu_pdu.h", block: 'enum class gtpu_information_element_type[^{]*\{(.*?)\};',
+       re: '^\s*(\w+) = (\d+),', kind: ie, prefix: 'gtpu_information_element_type::'}
+    - {glob: "include/ocudu/psup/psup_message.h", block: 'enum class psup_pdu_type[^{]*\{(.*?)\};',
+       re: '^\s*(\w+)\s*=\s*(\d+),?', kind: pdu_type, prefix: 'psup_pdu_type::'}
+  frames: ["lib/psup/psup_packing.cpp", "lib/gtpu/gtpu_tunnel_psup_tx_impl.h"]   # UL frame packed inline
+  literals: [{re: 'encoder\.pack\((1), 4\)', kind: pdu_type}]
+  members: {'to_underlying\((qfi)\)': QoS_Flow_Identifier, '\b(qos_flow_id)\b': QoS_Flow_Identifier, '\.(rqi)\b': Reflective_QoS_Indicator,
+            '\b(ppi)\b': Paging_Policy_Indicator, '\b(ppp)\b': Paging_Policy_Presence,
+            '\.(pdu_type)\b': PDU_Type, '\b(qmp)\b': QoS_Monitoring_Packet, '\b(snp)\b': Sequence_Number_Presence,
+            '\b(dl_sending_time_stamp)\b': DL_Sending_Time_Stamp, '\b(dl_qfi_sn)\b': DL_QFI_Sequence_Number,
+            '\b(ul_qfi_sn)\b': UL_QFI_Sequence_Number, '\b(dl_sending_time_stamp_repeated)\b': DL_Sending_Time_Stamp_Repeated,
+            '\b(dl_received_time_stamp)\b': DL_Received_Time_Stamp, '\b(ul_sending_time_stamp)\b': UL_Sending_Time_Stamp,
+            '\b(dl_delay_result)\b': DL_Delay_Result, '\b(ul_delay_result)\b': UL_Delay_Result}

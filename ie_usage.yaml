@@ -1,0 +1,119 @@
+# Where each core's network functions send / handle protocol IEs (ie_usage.py).
+# strip: removed from identifiers before they are matched to a message name.
+# carries: the codec (ie_codecs.yaml key) the NF decodes with, when it is not `codec`.
+ngap:
+  open5gs/open5gs:
+    carries: open5gs/open5gs
+    glob: ["src/amf/*.c", "src/smf/ngap-*.c"]
+    strip: '^NGAP_|_?(?:Ext)?IEs(?:_t)?$|_t$'
+    sends: ['->id\s*=\s*NGAP_ProtocolIE_ID_id_(?P<ie>\w+)']
+    handles: ['case\s+NGAP_ProtocolIE_ID_id_(?P<ie>\w+)\s*:']
+  magma/magma:
+    glob: ["lte/gateway/c/core/oai/tasks/ngap/*.c", "lte/gateway/c/core/oai/tasks/amf/*.c*"]
+    strip: '^Ngap_|_?(?:Ext)?IEs(?:_t)?$|_t$'
+    sends: ['->id\s*=\s*Ngap_ProtocolIE_ID_id_(?P<ie>\w+)']
+    handles: ['case\s+Ngap_ProtocolIE_ID_id_(?P<ie>\w+)\s*:',
+              'NGAP_FIND_PROTOCOLIE_BY_ID\(\s*Ngap_(?P<cont>\w+?)_?IEs_t\s*,[^,]*,[^,]*,\s*Ngap_ProtocolIE_ID_id_(?P<ie>\w+)']
+  sdcore/amf: &sdcore_ngap
+    carries: sdcore/ngap@v2.1.10
+    glob: ["**/*.go"]
+    exclude: '_test\.go$|/test/|ngap/util/ngap_util\.go'     # TestConn helpers that build gNB messages
+    strip: '(?:Ext)?IEs(?:Value)?$'
+    sends: ['Id\.Value\s*=\s*ngapType\.ProtocolIEID(?P<ie>\w+)']
+    handles: ['case\s+ngapType\.ProtocolIEID(?P<ie>\w+)\s*:']
+  sdcore/smf: *sdcore_ngap            # carries sdcore/ngap@v2.1.10 (anchor)
+  free5gc/amf: &free5gc_ngap {codec: free5gc/ngap, glob: ["internal/**/*.go"]}
+  free5gc/smf: *free5gc_ngap
+  ella/core: {codec: ella/core, glob: ["internal/amf/**/*.go", "internal/smf/**/*.go"]}
+  oai/oai-cn5g-amf:
+    carries: oai/oai-cn5g-common-src
+    glob: ["src/amf-app/**/*.cpp", "src/ngap/**/*.cpp"]
+    lib: "src/common-src/ngap/**/*.cpp"
+    id_re: 'Ngap_ProtocolIE_ID_id_(\w+)'
+    strip: 'Msg$'
+  oai/oai-cn5g-smf:
+    carries: oai/oai-cn5g-common-src
+    glob: ["src/smf_app/**/*.cpp"]
+    lib: "src/common-src/ngap/**/*.cpp"
+    id_re: 'Ngap_ProtocolIE_ID_id_(\w+)'
+    strip: 'Msg$'
+
+nas:
+  open5gs/open5gs:
+    carries: open5gs/open5gs
+    glob: ["src/amf/*.c", "src/smf/*.c"]
+    ie_in_name: true
+    sends: ['presencemask\s*\|=\s*OGS_NAS_5GS_(?P<ie>\w+?)_PRESENT']
+    handles: ['presencemask\s*&\s*OGS_NAS_5GS_(?P<ie>\w+?)_PRESENT']
+    containers: {DEREGISTRATION_REQUEST_FROM_UE: "DEREGISTRATION REQUEST (UE originating de-registration)",
+                 DEREGISTRATION_REQUEST_TO_UE: "DEREGISTRATION REQUEST (UE terminated de-registration)"}
+  free5gc/amf: &free5gc_nas
+    codec: "free5gc/nas@v1.3.0"
+    member_from: 'IEI(\w+)$'
+    codec_types: {glob: "message/*.go"}
+    glob: ["internal/**/*.go"]
+  free5gc/smf: *free5gc_nas
+  sdcore/amf: &sdcore_nas {codec: "sdcore/nas@v2.2.7", member_strip: '^$', glob: ["**/*.go"]}
+  sdcore/smf: *sdcore_nas
+  ella/core: {codec: ella/core, glob: ["internal/amf/**/*.go", "internal/smf/**/*.go"]}
+  oai/oai-cn5g-amf:
+    carries: oai/oai-cn5g-common-src
+    glob: ["src/amf-app/**/*.cpp", "src/nas/**/*.cpp"]
+    lib: "src/common-src/nas/**/*.cpp"
+    id_re: 'kIei(\w+)'
+    member_re: '\bie_\w+_\b'
+  oai/oai-cn5g-smf:
+    carries: oai/oai-cn5g-common-src
+    glob: ["src/smf_app/**/*.cpp"]
+    lib: "src/common-src/nas/**/*.cpp"
+    id_re: 'kIei(\w+)'
+    member_re: '\bie_\w+_\b'
+
+pfcp:
+  open5gs/open5gs: {codec: open5gs/open5gs, glob: ["src/smf/*.c", "src/upf/*.c", "lib/pfcp/*.c"],
+                    strip: '^ogs_pfcp_|_t$'}
+  free5gc/smf: {codec: "wmnsk/go-pfcp@v0.0.25-0.20251110163217-837df5430868", glob: ["internal/**/*.go"],
+                strip: '^New', suffix_match: true,      # helpers: newCreatePDRIE(pdr)
+                sends: ['\bie\.New(?P<ie>[A-Z]\w*?)\(', '\bnew(?P<ie>[A-Z]\w*?)IE\(']}
+  free5gc/go-upf: {codec: "wmnsk/go-pfcp@v0.0.23-0.20231009074152-d5a9c1f47114", glob: ["internal/**/*.go", "pkg/**/*.go"],
+                   strip: '^New', suffix_match: true, sends: ['\bie\.New(?P<ie>[A-Z]\w*?)\(']}
+  sdcore/smf: &sdcore_pfcp {codec: "wmnsk/go-pfcp@v0.0.24", glob: ["**/*.go"],
+                            strip: '^New', suffix_match: true, sends: ['\bie\.New(?P<ie>[A-Z]\w*?)\(']}
+  sdcore/upf: *sdcore_pfcp
+  eupf/eupf: {codec: "wmnsk/go-pfcp@v0.0.23", glob: ["cmd/**/*.go"],
+              strip: '^New', suffix_match: true, sends: ['\bie\.New(?P<ie>[A-Z]\w*?)\(']}
+
+# gNB CU/DU: F1AP (CU <-> DU) and E1AP (CU-CP <-> CU-UP). The direction of a message tells which
+# side sends it (UEContextSetupRequest: CU -> DU); OAI's lib/ encodes and decodes for both.
+f1ap:
+  oai/openairinterface5g:
+    carries: oai/openairinterface5g
+    glob: ["openair2/F1AP/**/*.c"]
+    strip: '^F1AP_|_?(?:Ext)?IEs(?:_t)?$|_t$'
+    sends: ['->id\s*=\s*F1AP_ProtocolIE_ID_id_(?P<ie>\w+)']
+    handles: ['case\s+F1AP_ProtocolIE_ID_id_(?P<ie>\w+)\s*:',
+              'F1AP_(?:LIB_FIND_IE|FIND_PROTOCOLIE_BY_ID)\(\s*F1AP_(?P<cont>\w+?)_?IEs_t\s*,[^,]*,[^,]*,\s*F1AP_ProtocolIE_ID_id_(?P<ie>\w+)']
+  ocudu/ocudu: &ocudu_f1ap
+    codec: ocudu/ocudu
+    cpp_members: true
+    names: {h: "include/ocudu/asn1/f1ap/f1ap.h", cpp: "lib/asn1/f1ap/f1ap.cpp", cls: f1ap_elem_procs_o}
+    glob: ["lib/f1ap/**/*.cpp", "lib/f1ap/**/*.h"]
+    strip: '^asn1::f1ap::|_s$|_ies_container$'
+  ocudu/OCUDU-RAN__fapi_split: {<<: *ocudu_f1ap, codec: ocudu/OCUDU-RAN__fapi_split}
+  ocudu/OCUDU-RAN__xFAPI_Aerial_support: {<<: *ocudu_f1ap, codec: ocudu/OCUDU-RAN__xFAPI_Aerial_support}
+e1ap:
+  oai/openairinterface5g:
+    carries: oai/openairinterface5g
+    glob: ["openair2/E1AP/**/*.c"]
+    strip: '^E1AP_|_?(?:Ext)?IEs(?:_t)?$|_t$'
+    sends: ['->id\s*=\s*E1AP_ProtocolIE_ID_id_(?P<ie>\w+)']
+    handles: ['case\s+E1AP_ProtocolIE_ID_id_(?P<ie>\w+)\s*:',
+              'E1AP_(?:LIB_FIND_IE|FIND_PROTOCOLIE_BY_ID)\(\s*E1AP_(?P<cont>\w+?)_?IEs_t\s*,[^,]*,[^,]*,\s*E1AP_ProtocolIE_ID_id_(?P<ie>\w+)']
+  ocudu/ocudu: &ocudu_e1ap
+    codec: ocudu/ocudu
+    cpp_members: true
+    names: {h: "include/ocudu/asn1/e1ap/e1ap.h", cpp: "lib/asn1/e1ap/e1ap.cpp", cls: e1ap_elem_procs_o}
+    glob: ["lib/e1ap/**/*.cpp", "lib/e1ap/**/*.h"]
+    strip: '^asn1::e1ap::|_s$|_ies_container$'
+  ocudu/OCUDU-RAN__fapi_split: {<<: *ocudu_e1ap, codec: ocudu/OCUDU-RAN__fapi_split}
+  ocudu/OCUDU-RAN__xFAPI_Aerial_support: {<<: *ocudu_e1ap, codec: ocudu/OCUDU-RAN__xFAPI_Aerial_support}
