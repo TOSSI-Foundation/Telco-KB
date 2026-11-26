@@ -1,0 +1,20 @@
+[project]
+name = "telco-kb-client"
+version = "0.1.0"
+description = "Connect agents to the telco-kb knowledge base: REST client, MCP agent loop, citation checker"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+# the MCP agent loop; the REST client and the citation checker need nothing
+agent = ["mcp>=2.0"]
+
+[project.scripts]
+telco-kb-agent = "telco_kb_client.agent:main"
+
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["telco_kb_client*"]
