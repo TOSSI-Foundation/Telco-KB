@@ -1,0 +1,5 @@
+.venv/
+__pycache__/
+*.egg-info/
+deploy/.env
+deploy/docker-compose.override.yml
