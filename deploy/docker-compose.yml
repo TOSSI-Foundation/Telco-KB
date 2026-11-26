@@ -1,0 +1,81 @@
+# telco-kb services, all published on localhost only. The API servers need a bearer token
+# (python -m telco_kb.auth add NAME). To publish them on more addresses (LAN, VPN), add the
+# ports in docker-compose.override.yml and list the addresses in TELCO_KB_ALLOWED_HOSTS.
+# Data is kept under ${TELCO_KB_DATA} (default: ../../kb_data).
+
+name: telco-kb
+
+services:
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: telco_kb
+      POSTGRES_PASSWORD: telco_kb
+      POSTGRES_DB: telco_kb
+    ports:
+      - "127.0.0.1:15432:5432"
+    volumes:
+      - ${TELCO_KB_DATA:-../../kb_data}/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U telco_kb -d telco_kb"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  zoekt:
+    # Exact code search. Runs the zoekt-webserver built by scripts/setup_search.sh
+    # (pinned commit) over the shards written by `python -m telco_kb.code_search index`.
+    image: debian:bookworm-slim
+    restart: unless-stopped
+    command: ["/zoekt/bin/zoekt-webserver", "-index", "/zoekt/index", "-listen", ":6070", "-rpc"]
+    ports:
+      - "127.0.0.1:16070:6070"
+    volumes:
+      - ${TELCO_KB_DATA:-../../kb_data}/toolchain/bin:/zoekt/bin:ro
+      - ${TELCO_KB_DATA:-../../kb_data}/zoekt:/zoekt/index:ro
+
+  qdrant:
+    # Vector index for semantic search over spec clauses, canonical fields, code and
+    # quirks. Derived data: rebuilt from Postgres by `python -m telco_kb.semantic index`.
+    image: qdrant/qdrant:v1.19.2
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:16333:6333"
+    volumes:
+      - ${TELCO_KB_DATA:-../../kb_data}/qdrant:/qdrant/storage
+
+  # Knowledge API for agents: REST (OpenAPI at /docs) and MCP (streamable HTTP at /mcp).
+  # Read-only mounts: this project (code + config) and the data root (sources, specs).
+  # Query embeddings come from an OpenAI-compatible server running qwen3-embedding:8b
+  # (TELCO_KB_EMBED_URL; default: Ollama on the Docker host).
+  kb-rest: &kb-api
+    build: ./kb-api
+    image: telco-kb/kb-api:local
+    restart: unless-stopped
+    command: ["python", "-m", "telco_kb.serve", "rest", "--host", "0.0.0.0"]
+    environment:
+      TELCO_KB_DATA: /kb_data
+      TELCO_KB_PG_DSN: postgresql://telco_kb:telco_kb@postgres:5432/telco_kb
+      TELCO_KB_ZOEKT_URL: http://zoekt:6070
+      TELCO_KB_QDRANT_URL: http://qdrant:6333
+      TELCO_KB_EMBED_URL: ${TELCO_KB_EMBED_URL:-http://host.docker.internal:11434/v1}
+      TELCO_KB_RERANK_URL: ${TELCO_KB_RERANK_URL:-}     # optional cross-encoder (POST /rerank)
+      TELCO_KB_ALLOWED_HOSTS: ${TELCO_KB_ALLOWED_HOSTS:-}            # extra Host headers MCP accepts, e.g. 10.0.0.5:*
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ..:/telco-kb:ro
+      - ${TELCO_KB_DATA:-../../kb_data}:/kb_data:ro
+    ports:
+      - "127.0.0.1:16080:16080"
+    depends_on:
+      postgres: {condition: service_healthy}
+      zoekt: {condition: service_started}
+      qdrant: {condition: service_started}
+
+  kb-mcp:
+    <<: *kb-api
+    command: ["python", "-m", "telco_kb.serve", "mcp", "--host", "0.0.0.0"]
+    ports:
+      - "127.0.0.1:16081:16081"
