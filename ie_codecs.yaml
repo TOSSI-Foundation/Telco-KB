@@ -1,0 +1,85 @@
+# Where each core's protocol codec lists the IEs of every message, by IE id. Go cores use the
+# library version their NFs pin in go.mod (go_deps.py), e.g. free5GC's AMF nas v1.3.0.
+#   asn1c:      information object tables (asn_IOS_<Container>_IEs_1_rows) + ProtocolIE-ID.h
+#   go_aper:    <Container>IEsValue / <Container>ExtIEsExtensionValue structs, referenceFieldValue tags
+#   go_iespec:  Ella's per-message ieSpec tables (id: ID<Name>), generic helpers resolved
+#   go_ids:     one message per file, IE ids referenced as <prefix><Name>, numbers in `ids`
+# Magma generates its NGAP codec at build time (not in the repo): no codec entry.
+ngap:
+  open5gs/open5gs:         {style: asn1c, glob: "lib/asn1c/ngap/NGAP_ProtocolIE-Field.c",
+                            ids: "lib/asn1c/ngap/NGAP_ProtocolIE-ID.h"}
+  oai/oai-cn5g-common-src: {style: asn1c, glob: "ngap/libngap_ies/Ngap_ProtocolIE-Field.c",
+                            ids: "ngap/libngap_ies/Ngap_ProtocolIE-ID.h"}
+  sdcore/ngap@v2.1.10:     {style: go_aper, glob: "ngapType/Protocol*Field.go"}   # SD-Core amf, smf
+  free5gc/ngap:            # = v1.2.0 (amf, smf); transfer containers' IE lists in ie/protocol_ie_field.go
+    {style: go_ids, glob: "message/*.go", prefix: "ProtocolIEID", ids: "ie/protocol_ie.go",
+     also: [{style: go_ref_comment, glob: "ie/protocol_ie_field.go"}]}
+  ella/core:               {style: go_iespec, glob: "ngap/*.go", prefix: "ID", ids: "ngap/ie_ids.go"}
+
+# NAS: the IEs with an IEI (optional / conditional ones; mandatory IEs have no IEI).
+nas:
+  open5gs/open5gs:         {style: nas_prefix, glob: "lib/nas/5gs/message.h",
+                            containers: {DEREGISTRATION_REQUEST_FROM_UE: "DEREGISTRATION REQUEST (UE originating de-registration)",
+                                         DEREGISTRATION_REQUEST_TO_UE: "DEREGISTRATION REQUEST (UE terminated de-registration)"},
+                            iei_re: '^#define OGS_NAS_5GS_(\w+)_TYPE\s+0x([0-9A-Fa-f]+)'}
+  sdcore/nas@v2.2.7:       {style: nas_file, glob: "nasMessage/NAS_*.go", strip: '^NAS_',
+                            iei_re: '^\s*(\w+)Type\s+uint8\s*=\s*0x([0-9A-Fa-f]+)'}
+  free5gc/nas@v1.3.0:      {style: nas_file, glob: "message/*.go",
+                            iei_re: '^\s*(\w+IEI\w+)\s+uint8\s*=\s*0x([0-9A-Fa-f]+)'}
+  magma/magma:             # decoders: case labels on M5GIei:: enum values and #define'd IEIs
+    style: nas_file
+    glob: "lte/gateway/c/core/oai/tasks/nas5g/src/M5G*.cpp"
+    strip: '^M5G'
+    containers: {DeRegistrationRequestUEInit: "DEREGISTRATION REQUEST (UE originating de-registration)",
+                 DeRegistrationAcceptUEInit: "DEREGISTRATION ACCEPT (UE originating de-registration)"}
+    iei_re: '\bcase\s+(?:M5GIei::)?(\w+)\s*:()'
+    ids:
+      - {glob: "lte/gateway/c/core/oai/tasks/nas5g/include/M5GNasEnums.h", re: '^\s*(\w+)\s*=\s*0x([0-9A-Fa-f]+)'}
+      - {glob: "lte/gateway/c/core/oai/tasks/nas5g/include/*.h*", re: '#define\s+(\w+)\s+0x([0-9A-Fa-f]+)'}
+  oai/oai-cn5g-common-src: {style: nas_file, glob: "nas/5g*-msgs/*.cpp",
+                            iei_re: '\bkIei(\w+)\b()',
+                            ids: [{glob: "nas/common/IeConst.hpp",
+                                   re: 'constexpr uint8_t kIei(\w+)\s*=\s*0x([0-9A-Fa-f]+);'}]}
+  ella/core:               {style: nas_struct, glob: "nas/fgs/*.go"}
+
+# PFCP: free5GC (smf, go-upf), SD-Core (smf, upf) and eUPF use github.com/wmnsk/go-pfcp at
+# the versions their go.mod pins (free5GC's own free5gc/pfcp is not used by any NF). go-pfcp
+# keeps grouped IEs generic, so only its messages are bound. Ella runs its UPF in-process
+# (no N4 PFCP); Magma has no PFCP.
+pfcp:
+  wmnsk/go-pfcp@v0.0.23: &gopfcp {style: go_case_assign, glob: "message/*.go", ids: "ie/ie.go"}   # eupf
+  wmnsk/go-pfcp@v0.0.23-0.20231009074152-d5a9c1f47114: *gopfcp   # free5gc/go-upf
+  wmnsk/go-pfcp@v0.0.24: *gopfcp                                  # sdcore/smf, sdcore/upf
+  wmnsk/go-pfcp@v0.0.25-0.20251110163217-837df5430868: *gopfcp   # free5gc/smf
+  open5gs/open5gs:
+    style: c_members
+    glob: "lib/pfcp/message.h"
+    struct_re: '^typedef struct ogs_pfcp_(?:tlv_)?(\w+)_s \{(.*?)^\}'
+    member_re: 'ogs_pfcp_tlv_(\w+)_t\s+(\w+)'
+    ids: [{glob: "lib/pfcp/message.h", re: '#define OGS_PFCP_(\w+)_TYPE (\d+)'}]
+  oai/oai-cn5g-common-src:
+    style: c_members
+    glob: "pfcp/msg_pfcp.hpp"
+    struct_re: '^class (?:pfcp_)?(\w+) : public (?:pfcp::)?pfcp_ies_container \{(.*?)^\};'
+    member_re: 'pfcp::(\w+?)(?:_t)?>*\s+(\w+);'
+    ids: [{glob: "3gpp/3gpp_29.244.h", re: '#define PFCP_IE_(\w+) \((\d+)\)'}]
+    type_ids: [{glob: "pfcp/3gpp_29.244.hpp",
+                re: 'const pfcp::(\w+?)(?:_t)?&\s*\w+\)\s*:\s*pfcp_\w*ie\(PFCP_IE_(\w+)\)'}]
+
+# gNB CU/DU (F1AP: CU <-> DU, E1AP: CU-CP <-> CU-UP).
+#   asn1_grammar: OAI generates its asn1c codec at build time from the grammar file the CMake picks
+#   ocudu_asn1:   OCUDU's generated C++: <msg>_ies_container::pack writes each IE id and member
+f1ap:
+  oai/openairinterface5g: {style: asn1_grammar, prefix: F1AP,      # F1AP_VERSION 16 21 0
+                           glob: "openair2/F1AP/MESSAGES/ASN1/R16.21.0/*.asn"}
+  ocudu/ocudu: &ocudu_f1ap {style: ocudu_asn1, glob: "lib/asn1/f1ap/*.cpp", cls: f1ap_elem_procs_o,
+                            h: "include/ocudu/asn1/f1ap/f1ap.h", cpp: "lib/asn1/f1ap/f1ap.cpp"}
+  ocudu/OCUDU-RAN__fapi_split: *ocudu_f1ap
+  ocudu/OCUDU-RAN__xFAPI_Aerial_support: *ocudu_f1ap
+e1ap:
+  oai/openairinterface5g: {style: asn1_grammar, prefix: E1AP,      # E1AP_VERSION 16 78 0
+                           glob: "openair2/E1AP/MESSAGES/ASN.1/*.asn"}
+  ocudu/ocudu: &ocudu_e1ap {style: ocudu_asn1, glob: "lib/asn1/e1ap/*.cpp", cls: e1ap_elem_procs_o,
+                            h: "include/ocudu/asn1/e1ap/e1ap.h", cpp: "lib/asn1/e1ap/e1ap.cpp"}
+  ocudu/OCUDU-RAN__fapi_split: *ocudu_e1ap
+  ocudu/OCUDU-RAN__xFAPI_Aerial_support: *ocudu_e1ap
