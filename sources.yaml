@@ -1,0 +1,88 @@
+# Upstream sources ingested by the telco-kb knowledge base.
+# Only the latest code of each default branch is fetched (depth 1, no history).
+# Every fetch records the resolved commit in <data_root>/sources/manifest.json.
+
+stacks:
+  oai:
+    repos:
+      - name: openairinterface5g
+        url: https://gitlab.eurecom.fr/oai/openairinterface5g.git
+    # OAI 5G core network functions (AMF, SMF, UPF, NRF, AUSF, UDM, UDR, PCF, NSSF, ...)
+    gitlab_group:
+      api: https://gitlab.eurecom.fr/api/v4
+      group: oai/cn5g
+
+  ocudu:
+    # OCUDU fork with the FAPI L1/L2 split that xFAPI's OCUDU translators read
+    # (lib/fapi/serialization writes OCUDU FAPI messages to that wire format).
+    repos:
+      - name: OCUDU-RAN__fapi_split
+        url: https://github.com/TOSSI-Foundation/OCUDU-RAN.git
+        branch: fapi_split
+      - name: OCUDU-RAN__xFAPI_Aerial_support
+        url: https://github.com/TOSSI-Foundation/OCUDU-RAN.git
+        branch: xFAPI_Aerial_support
+    # Every project of the OCUDU GitLab group, enumerated at fetch time.
+    gitlab_group:
+      api: https://gitlab.com/api/v4
+      group: ocudu
+
+  srsran:
+    # srsRAN Project (5G RAN: CU, DU, PHY); srsRANBench questions are generated from its code
+    repos:
+      - name: srsRAN_Project
+        url: https://github.com/srsran/srsRAN_Project.git
+        branch: main     # the default branch is an archive notice: the project moved to OCUDU (Dec 2025)
+
+  aerial:
+    repos:
+      - name: aerial-cuda-accelerated-ran
+        url: https://github.com/NVIDIA/aerial-cuda-accelerated-ran.git
+      - name: aerial-framework
+        url: https://github.com/NVIDIA/aerial-framework.git
+      - name: aerial-sample-apps
+        url: https://github.com/NVIDIA/aerial-sample-apps.git
+      - name: aerial-omniverse-digital-twin
+        url: https://github.com/NVIDIA/aerial-omniverse-digital-twin.git
+
+  xfapi:
+    # coRAN Labs' L1/L2 FAPI interoperability layer: its translators (src/translation)
+    # are analysed against the OAI, Aerial and OCUDU wire formats.
+    repos:
+      - name: xFAPI
+        url: https://github.com/coranlabs/xFAPI.git
+        branch: main
+
+  # ---------------------------------------------------------------- 5G cores
+  # GitHub orgs: every non-archived, non-fork repo except docs, deployment and CI.
+  sdcore:
+    # SD-Core (ONF / Aether): network functions and their protocol libraries
+    github_org:
+      org: omec-project
+      exclude: ['\.github', 'sdcore-docs', 'sdcore-helm-charts', 'aether-cni', 'aether-pod-init']
+
+  free5gc:
+    github_org:
+      org: free5gc
+      exclude: ['\.github', 'free5gc\.github\.io', 'free5gc-helm', 'free5gc-compose',
+                'free5GLabs', 'IPTV', 'agent-skills', 'ci-test', 'governance']
+
+  open5gs:
+    repos:
+      - name: open5gs
+        url: https://github.com/open5gs/open5gs.git
+
+  eupf:
+    repos:
+      - name: eupf
+        url: https://github.com/edgecomllc/eupf.git
+
+  ella:
+    repos:
+      - name: core
+        url: https://github.com/ellanetworks/core.git
+
+  magma:
+    repos:
+      - name: magma
+        url: https://github.com/magma/magma.git

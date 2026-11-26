@@ -1,0 +1,129 @@
+# Specifications ingested by telco-kb.
+#
+# SCF documents are supplied manually (SCF downloads require registration) and
+# placed in <data_root>/specs/scf/. 3GPP specs are the ones cited by those SCF
+# documents (reference lists of SCF222 v10.00, SCF223, SCF224 v4.00, SCF225),
+# fetched in their newest version (Rel-19 or later) from the 3GPP archive. Cited study
+# reports that have no Release 19 version are fetched in their newest version.
+
+scf:
+  - number: "222"
+    file: SCF-222.10.00-5G-FAPI-PHY-API-Specification.pdf
+    title: "5G FAPI: PHY API Specification"
+    version: "222.10.00"
+  - number: "223"
+    file: SCF223_5G_FAPI_P19_RF_and_Digital_Front_End_Control_API.pdf
+    title: "5G FAPI: P19 RF and Digital Front End Control API"
+    version: "223.05.00"            # from the document's title page (August 2023)
+  - number: "224"
+    file: SCF224.04.00-5G-FAPI-Network-Monitor-Mode-API.pdf
+    title: "5G FAPI: Network Monitor Mode API"
+    version: "224.04.00"
+  - number: "225"
+    file: SCF225_5G_nFAPI_specification-JULY-22.pdf
+    title: "5G nFAPI Specification"
+    version: "225.3.0"              # from the document's title page (July 2022)
+  - number: "229"
+    file: SCF229.04.00/SCF229.04.00-5G-FAPI-OAM-Protocol-for-Inline-High-PHY.pdf
+    title: "5G FAPI OAM Protocol for Inline High-PHY"
+    version: "229.04.00"
+    yang_dir: SCF229.04.00/scf229-yang-4.0.0
+
+3gpp:
+  release: Rel-19                # oldest release the pinned specs below are taken from
+  base_url: https://www.3gpp.org/ftp/Specs/latest
+  # Every spec at its newest version in a release up to this one, the pinned specs below
+  # included (Rel-20/21 are not frozen: their versions can still change).
+  all_up_to: 21
+  specs:
+    "38.104": {cited_by: [SCF222, SCF223, SCF224, SCF225]}
+    "38.133": {cited_by: [SCF222]}
+    "38.211": {cited_by: [SCF222, SCF223, SCF224]}
+    "38.212": {cited_by: [SCF222]}
+    "38.213": {cited_by: [SCF222, SCF224]}
+    "38.214": {cited_by: [SCF222, SCF224, SCF225]}
+    "38.215": {cited_by: [SCF222]}
+    "38.300": {cited_by: [SCF222]}
+    "38.321": {cited_by: [SCF222]}
+    "38.331": {cited_by: [SCF222, SCF224]}
+    "38.401": {cited_by: [SCF222]}
+    "38.455": {cited_by: [SCF225]}
+    "37.355": {cited_by: [SCF222]}
+    "36.104": {cited_by: [SCF224]}
+    "36.212": {cited_by: [SCF224]}
+    "36.214": {cited_by: [SCF224]}
+    "29.274": {cited_by: [SCF222]}
+    "25.215": {cited_by: [SCF224]}
+    "45.008": {cited_by: [SCF224]}
+    # 5G core (5GC): architecture, procedures, and the interfaces the indexed cores implement
+    "23.501": {cited_by: [5GC]}         # system architecture
+    "23.502": {cited_by: [5GC]}         # procedures
+    "23.503": {cited_by: [5GC]}         # policy and charging control
+    "23.003": {cited_by: [5GC]}         # identifiers (SUPI, GUTI, ...)
+    "24.501": {cited_by: [5GC]}         # NAS 5GS
+    "38.413": {cited_by: [5GC]}         # NGAP
+    "38.412": {cited_by: [5GC]}         # NG signalling transport
+    "29.244": {cited_by: [5GC]}         # PFCP (N4)
+    "29.281": {cited_by: [5GC]}         # GTP-U
+    "38.415": {cited_by: [5GC]}         # NG-U PDU Session Container (GTP-U extension header)
+    "29.500": {cited_by: [5GC]}         # SBA technical realization
+    "29.501": {cited_by: [5GC]}         # SBA principles and guidelines
+    "29.502": {cited_by: [5GC]}         # Nsmf
+    "29.503": {cited_by: [5GC]}         # Nudm
+    "29.504": {cited_by: [5GC]}         # Nudr
+    "29.505": {cited_by: [5GC]}         # UDR subscription data
+    "29.507": {cited_by: [5GC]}         # Npcf access and mobility policy
+    "29.508": {cited_by: [5GC]}         # Nsmf event exposure
+    "29.509": {cited_by: [5GC]}         # Nausf
+    "29.510": {cited_by: [5GC]}         # Nnrf
+    "29.512": {cited_by: [5GC]}         # Npcf session management policy
+    "29.514": {cited_by: [5GC]}         # Npcf policy authorization
+    "29.518": {cited_by: [5GC]}         # Namf
+    "29.519": {cited_by: [5GC]}         # UDR policy and application data
+    "29.520": {cited_by: [5GC]}         # Nnwdaf
+    "29.521": {cited_by: [5GC]}         # Nbsf
+    "29.522": {cited_by: [5GC]}         # NEF northbound
+    "29.525": {cited_by: [5GC]}         # Npcf UE policy
+    "29.531": {cited_by: [5GC]}         # Nnssf
+    "29.571": {cited_by: [5GC]}         # common data types
+    "29.572": {cited_by: [5GC]}         # Nlmf
+    "32.291": {cited_by: [5GC]}         # Nchf converged charging
+    "33.501": {cited_by: [5GC]}         # security
+
+  # Study reports frozen in an earlier release: newest version in the per-spec archive.
+  archive_base_url: https://www.3gpp.org/ftp/Specs/archive
+  archive_latest:
+    "38.866": {cited_by: [SCF222]}
+    "38.801": {cited_by: [SCF223]}
+    "38.816": {cited_by: [SCF225]}
+    "36.897": {cited_by: [SCF223]}
+
+  # Older versions kept beside the newest one (each its own spec_doc; search shows the
+  # newest and lists the others in also_in). GSMA TeleQnA tags questions with the 3GPP
+  # release they were written from; TeleTables names the exact version of each table.
+  extra_releases: [Rel-17, Rel-18]      # newest version of every spec in each release
+  extra_versions:                       # exact versions (TeleTables)
+    "23.501": ["19.3.0"]
+    "38.101-1": ["19.1.0"]
+    "38.104": ["19.0.0"]
+    "38.211": ["18.6.0"]
+    "38.212": ["18.6.0"]
+    "38.213": ["18.6.0"]
+    "38.321": ["18.5.0"]
+    "38.843": ["18.0.0"]
+    "38.901": ["18.0.0"]
+
+# IETF RFCs (plain text from rfc-editor.org), for the TCP/IP questions of GSMA TeleQnA.
+ietf:
+  base_url: https://www.rfc-editor.org/rfc
+  rfcs: [768, 791, 792, 793, 9293, 826, 894, 950, 959, 854, 1034, 1035, 1122, 1123, 1155, 1157,
+         1191, 1213, 1305, 5905, 1350, 1393, 1812, 1901, 1918, 2018, 2131, 2328, 2453, 2474, 2475,
+         2578, 2865, 3022, 3168, 3261, 3411, 3412, 3413, 3414, 3415, 3416, 3417, 3418, 3550, 4022,
+         4271, 4291, 4301, 4443, 4566, 4632, 4861, 4862, 5321, 5681, 6298, 6733, 7296, 7323, 8200,
+         8201, 8415, 8446, 9000, 9110, 9260]
+
+# ETSI NFV Release 5: the newest 5.x.x version of every NFV group specification (GS) and
+# report (GR), PDF from the ETSI delivery server, for GSMA TeleQnA.
+etsi:
+  base_url: https://www.etsi.org/deliver
+  nfv_release: 5
