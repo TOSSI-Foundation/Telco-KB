@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "telco-kb": {
+      "type": "http",
+      "url": "http://127.0.0.1:16081/mcp",
+      "headers": { "Authorization": "Bearer ${TELCO_KB_TOKEN}" }
+    }
+  }
+}
