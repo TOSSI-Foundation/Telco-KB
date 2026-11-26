@@ -1,0 +1,119 @@
+# Where FAPI types live in each source, and the build profiles to parse them under.
+# Every profile cites the build-system line it was taken from.
+#
+#   source:   <stack>/<repo> key from sources/manifest.json ("xfapi/xFAPI" = this repo)
+#   language: c | c++ (header is parsed as this language)
+#   roots:    glob(s) of headers, relative to the repo root
+#   include:  include directories, relative to the repo root
+
+oai/openairinterface5g:
+  language: c
+  std: gnu11
+  roots:
+    - nfapi/open-nFAPI/nfapi/public_inc/nfapi_nr_interface_scf.h
+  include:
+    - .
+    - nfapi/open-nFAPI/nfapi/public_inc
+    - nfapi/open-nFAPI/common/public_inc
+    - common/utils
+  # Global definitions every OAI target gets (cmake_targets/macros.cmake add_definitions).
+  # MAX_NUM_CCs: CMakeLists.txt:623 add_integer_option(MAX_NUM_CCs 1 ...)
+  # T_TRACER:    CMakeLists.txt:358 add_boolean_option(T_TRACER ON ... ON)
+  profiles:
+    default:
+      defines: {MAX_NUM_CCs: "1", T_TRACER: ""}
+      evidence: "CMakeLists.txt:1845 add_boolean_option(OAI_AERIAL OFF ...)"
+    aerial:
+      defines: {MAX_NUM_CCs: "1", T_TRACER: "", ENABLE_AERIAL: ""}
+      evidence: "CMakeLists.txt:1341,1849 target_compile_definitions(... ENABLE_AERIAL) if OAI_AERIAL"
+
+aerial/aerial-cuda-accelerated-ran:
+  language: c++
+  std: c++20               # CMakeLists.txt:54 set(CMAKE_CXX_STANDARD 20)
+  roots:
+    - cuPHY-CP/scfl2adapter/lib/scf_5g_fapi/scf_5g_fapi.h
+    # Aerial's internal PHY config (nv::phy_config, nv::cell_update_config): what the
+    # CONFIG.request TLV decoders write into (scf_5g_fapi_phy.cpp, scf_5g_fapi_config_decode.cpp)
+    - cuPHY-CP/cuphyl2adapter/lib/nvPHY/nv_phy_fapi_msg_common.hpp
+  include:
+    - cuPHY-CP/scfl2adapter/lib/scf_5g_fapi
+    - cuPHY/src/cuphy
+  exclude:                 # cuPHY's L1 kernel parameter structs (reached via cuphy.h): not FAPI
+    - "cuPHY/*"
+  system_include:          # under kb_data/toolchain (scripts/setup_toolchain.sh)
+    - cuda-13.3/include    # cuphy.h includes cuda_runtime.h
+    - cuda-13.3/include/cccl   # CMakeLists.txt:276-279 adds ${CUDAToolkit_INCLUDE_DIRS}/cccl
+  profiles:
+    default:
+      defines: {ENABLE_L2_SLT_RSP: ""}
+      evidence: "CMakeLists.txt:167-186 option defaults (only ENABLE_L2_SLT_RSP is ON)"
+    fapi_10_04_srs:
+      defines: {ENABLE_L2_SLT_RSP: "", SCF_FAPI_10_04_SRS: ""}
+      evidence: "CMakeLists.txt:170,214-215 OPTION(SCF_FAPI_10_04_SRS ...)"
+    fapi_10_04:
+      defines: {ENABLE_L2_SLT_RSP: "", SCF_FAPI_10_04: "", SCF_FAPI_10_04_SRS: ""}
+      evidence: "CMakeLists.txt:167,209-211 SCF_FAPI_10_04 also defines SCF_FAPI_10_04_SRS"
+
+ocudu/ocudu:
+  language: c++
+  std: c++17
+  roots:
+    - include/ocudu/fapi/**/*.h
+  include:
+    - include
+    - external
+    - external/fmt/include
+  exclude:                     # vendored third-party code
+    - "external/*"
+  profiles:
+    default:
+      defines: {}
+      evidence: "include/ocudu/fapi has no preprocessor conditionals"
+
+xfapi/xFAPI:
+  language: c
+  std: gnu11
+  roots:
+    - src/translation/*/ocudu_fapi_wire.h
+  include: []
+  profiles:
+    oai_ocudu:
+      defines: {OAI_OCUDU: ""}
+      evidence: "CMakeLists.txt:19 option(OAI_OCUDU ...)"
+    aerial_ocudu:
+      defines: {AERIAL_OCUDU: ""}
+      evidence: "CMakeLists.txt:20 option(AERIAL_OCUDU ...)"
+
+# OCUDU fork with the FAPI L1/L2 split (TOSSI-Foundation/OCUDU-RAN): the FAPI
+# message types its serializer writes, which is the wire xFAPI's OCUDU side reads.
+ocudu/OCUDU-RAN__fapi_split:
+  language: c++
+  std: c++17
+  roots:
+    - include/ocudu/fapi/**/*.h
+  include:
+    - include
+    - external
+    - external/fmt/include
+  exclude:
+    - "external/*"
+  profiles:
+    default:
+      defines: {}
+      evidence: "same layout as ocudu/ocudu: no preprocessor conditionals in include/ocudu/fapi"
+
+ocudu/OCUDU-RAN__xFAPI_Aerial_support:
+  language: c++
+  std: c++17
+  roots:
+    - include/ocudu/fapi/**/*.h
+  include:
+    - include
+    - external
+    - external/fmt/include
+  exclude:
+    - "external/*"
+  profiles:
+    default:
+      defines: {}
+      evidence: "same layout as ocudu/ocudu: no preprocessor conditionals in include/ocudu/fapi"
