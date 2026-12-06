@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 TOSSI Foundation
+# SPDX-License-Identifier: Apache-2.0
+
 # Knowledge API (REST and MCP). The project sources are mounted at run time (the code reads
 # sources.yaml relative to its own location), so the image holds only
 # the Python runtime and the pinned dependencies.

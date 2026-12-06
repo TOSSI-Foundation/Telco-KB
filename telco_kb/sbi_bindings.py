@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 TOSSI Foundation
+# SPDX-License-Identifier: Apache-2.0
+
 """Bind each 5G core's SBI models to the canonical OpenAPI schemas (sbi_canonical.py).
 
 Generated models carry the exact JSON key of every property, so a binding is exact:

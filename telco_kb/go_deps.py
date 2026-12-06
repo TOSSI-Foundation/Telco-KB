@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 TOSSI Foundation
+# SPDX-License-Identifier: Apache-2.0
+
 """Protocol libraries each Go network function actually builds with.
 
 A core NF pins its NGAP/NAS/PFCP/OpenAPI library in go.mod (free5GC's AMF: nas v1.3.0;

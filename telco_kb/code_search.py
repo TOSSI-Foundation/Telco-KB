@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 TOSSI Foundation
+# SPDX-License-Identifier: Apache-2.0
+
 """Exact code search over every indexed repository (Zoekt).
 
   index    builds Zoekt shards for each fetched source and this xFAPI checkout. Each

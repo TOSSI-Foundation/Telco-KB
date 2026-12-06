@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 TOSSI Foundation
+# SPDX-License-Identifier: Apache-2.0
+
 """ie_codecs: OAI's ASN.1 grammar and OCUDU's generated C++ give (message, IE id, member)."""
 import tempfile
 from pathlib import Path

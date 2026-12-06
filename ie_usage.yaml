@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 TOSSI Foundation
+# SPDX-License-Identifier: Apache-2.0
+
 # Where each core's network functions send / handle protocol IEs (ie_usage.py).
 # strip: removed from identifiers before they are matched to a message name.
 # carries: the codec (ie_codecs.yaml key) the NF decodes with, when it is not `codec`.

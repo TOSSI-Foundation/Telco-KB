@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 TOSSI Foundation
+# SPDX-License-Identifier: Apache-2.0
+
 """Bind each core's (and gNB's) protocol codec to the canonical IEs (ap_canonical.py) by IE id.
 
 For every message (and IE extension set) the codec knows, each IE it can encode/decode is

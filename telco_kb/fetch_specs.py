@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 TOSSI Foundation
+# SPDX-License-Identifier: Apache-2.0
+
 """Fetch the 3GPP specs listed in specs.yaml and record every spec file.
 
 For each 3GPP spec, the newest zip of the configured release is downloaded from

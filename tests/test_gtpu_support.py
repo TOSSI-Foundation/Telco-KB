@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 TOSSI Foundation
+# SPDX-License-Identifier: Apache-2.0
+
 """GTP-U site classification. Run: .venv/bin/python tests/test_gtpu_support.py"""
 
 import tempfile

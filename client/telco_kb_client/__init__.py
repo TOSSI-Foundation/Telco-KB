@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 TOSSI Foundation
+# SPDX-License-Identifier: Apache-2.0
+
 """Client kit for the telco-kb knowledge base.
 
   TelcoKB            REST client (no dependencies)

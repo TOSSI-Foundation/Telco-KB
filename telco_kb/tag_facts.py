@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 TOSSI Foundation
+# SPDX-License-Identifier: Apache-2.0
+
 """TLV tag facts: which struct member each P5 TLV tag is packed from or decoded into.
 
 Two code shapes state a tag -> member association:

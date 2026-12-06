@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 TOSSI Foundation
+# SPDX-License-Identifier: Apache-2.0
+
 """Knowledge API: the functions agents call (REST and MCP front ends share them).
 
 Every result carries citations: URNs of stored facts (spec:..., fapi:..., code:...,

@@ -3,6 +3,11 @@ name: telco-kb
 description: Answer 5G FAPI questions from the telco-kb knowledge base - SCF FAPI specs (SCF222 v10 and companions), the 3GPP specs they cite, and how OAI, NVIDIA Aerial, OCUDU and xFAPI implement each field, P5 TLV and message, plus their quirks and runtime log lines; and the 5G cores (free5GC, SD-Core, Open5GS, OAI CN5G, Magma, Ella Core, eUPF): the newest SBI OpenAPI schemas with which core models carry each property, their code, logs and core 3GPP specs (23.501/502, 24.501, 38.413, 29.244, 29.281, 38.415, 29.5xx), with each core's NGAP/NAS/PFCP codec and per-NF IE usage, and GTP-U / PDU Session Container (QFI, RQI, ...) support of each UPF and gNB; F1AP (CU-DU) and E1AP (CU-CP - CU-UP) messages and IEs with the OAI and OCUDU code that sets and reads each; and every other 3GPP spec (newest version, Rel-20/21 included, plus the Rel-17 and Rel-18 versions), IETF RFCs, ETSI NFV Release 5 and the O-RAN Alliance specs (A1, E2, O1, O2, fronthaul CUS/M-plane, R1, security, ...) as citable clauses and tables. Use for L1/L2 integration and interoperability questions, "what does this log line mean" in an OAI/Aerial/OCUDU/xFAPI deployment, which TLVs one stack sends and another applies, or where a FAPI field lives in code. Requires the telco-kb MCP server (or REST API) and a bearer token.
 ---
 
+<!--
+SPDX-FileCopyrightText: 2026 TOSSI Foundation
+SPDX-License-Identifier: Apache-2.0
+-->
+
 # telco-kb: cited answers about FAPI, RAN stacks and 5G cores
 
 The knowledge base holds facts, not opinions: every tool result carries a citation (a URN

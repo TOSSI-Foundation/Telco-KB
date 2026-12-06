@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 TOSSI Foundation
+# SPDX-License-Identifier: Apache-2.0
+
 """Where each core's network functions, and each gNB's CU/DU, send and handle each canonical IE
 (NGAP/NAS/PFCP, F1AP/E1AP).
 

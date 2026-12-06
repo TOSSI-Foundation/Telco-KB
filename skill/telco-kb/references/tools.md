@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: 2026 TOSSI Foundation
+SPDX-License-Identifier: Apache-2.0
+-->
+
 # telco-kb tools
 
 All tools are read-only. MCP tools return text: `context_pack` returns Markdown, the others a

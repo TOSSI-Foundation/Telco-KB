@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 TOSSI Foundation
+# SPDX-License-Identifier: Apache-2.0
+
 # Where each core's protocol codec lists the IEs of every message, by IE id. Go cores use the
 # library version their NFs pin in go.mod (go_deps.py), e.g. free5GC's AMF nas v1.3.0.
 #   asn1c:      information object tables (asn_IOS_<Container>_IEs_1_rows) + ProtocolIE-ID.h

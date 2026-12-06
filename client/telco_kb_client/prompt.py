@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 TOSSI Foundation
+# SPDX-License-Identifier: Apache-2.0
+
 """System prompt for agents that use the telco-kb tools (the same text the skill describes)."""
 
 SYSTEM_PROMPT = """You answer engineering questions about 5G FAPI (SCF222 and related specs) and \

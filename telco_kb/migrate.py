@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 TOSSI Foundation
+# SPDX-License-Identifier: Apache-2.0
+
 """Apply pending SQL migrations from migrations in filename order.
 
 Usage: python -m telco_kb.migrate

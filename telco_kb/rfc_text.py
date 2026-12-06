@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 TOSSI Foundation
+# SPDX-License-Identifier: Apache-2.0
+
 """Parse an IETF RFC (plain text) into clauses.
 
 Pages are separated by form feeds, each with a running footer ('Postel  [Page 3]') and,

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 TOSSI Foundation
+# SPDX-License-Identifier: Apache-2.0
+
 # Where each 5G core keeps the models it (de)serialises SBI messages with, and how to read
 # them (glob: one pattern or a list). go: structs with `json:"key"` tags; c: Open5GS cJSON (de)serialisers named after the
 # model; cpp: nlohmann::json to_json/from_json with j["key"].

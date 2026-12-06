@@ -1,3 +1,6 @@
+-- SPDX-FileCopyrightText: 2026 TOSSI Foundation
+-- SPDX-License-Identifier: Apache-2.0
+
 -- Knowledge core: version registry, provenance, specs, code layouts,
 -- canonical FAPI schema and interop knowledge.
 

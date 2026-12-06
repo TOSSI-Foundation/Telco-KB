@@ -1,3 +1,6 @@
+-- SPDX-FileCopyrightText: 2026 TOSSI Foundation
+-- SPDX-License-Identifier: Apache-2.0
+
 -- Review outcomes: engineers can reject a proposed fact; reviews are kept per fact.
 ALTER TYPE knowledge_state ADD VALUE IF NOT EXISTS 'rejected';
 

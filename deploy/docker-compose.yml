@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 TOSSI Foundation
+# SPDX-License-Identifier: Apache-2.0
+
 # telco-kb services, all published on localhost only. The API servers need a bearer token
 # (python -m telco_kb.auth add NAME). To publish them on more addresses (LAN, VPN), add the
 # ports in docker-compose.override.yml and list the addresses in TELCO_KB_ALLOWED_HOSTS.

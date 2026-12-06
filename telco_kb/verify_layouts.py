@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 TOSSI Foundation
+# SPDX-License-Identifier: Apache-2.0
+
 """Cross-check extracted layouts against gcc/g++.
 
 For each source and profile, the libclang facts are re-extracted and a program

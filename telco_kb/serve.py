@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 TOSSI Foundation
+# SPDX-License-Identifier: Apache-2.0
+
 """Serve the knowledge API to agents.
 
   rest   FastAPI on 127.0.0.1:16080 (OpenAPI docs at /docs)

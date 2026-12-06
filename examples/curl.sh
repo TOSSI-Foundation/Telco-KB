@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 TOSSI Foundation
+# SPDX-License-Identifier: Apache-2.0
+
 # telco-kb over REST. TELCO_KB_TOKEN must be set.
 KB=${TELCO_KB_URL:-http://127.0.0.1:16080}
 AUTH="Authorization: Bearer $TELCO_KB_TOKEN"

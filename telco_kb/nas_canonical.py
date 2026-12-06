@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 TOSSI Foundation
+# SPDX-License-Identifier: Apache-2.0
+
 """Canonical 5G NAS (TS 24.501, newest ingested version) from the ingested message content tables (clause 8).
 
 Each "<MESSAGE> message content" table becomes a fapi_message row (interface 'NAS', msg_id =

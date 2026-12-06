@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 TOSSI Foundation
+# SPDX-License-Identifier: Apache-2.0
+
 """telco-kb from plain Python: pip install ./client, then
    TELCO_KB_URL=http://127.0.0.1:16080 TELCO_KB_TOKEN=... python rest_client.py"""
 

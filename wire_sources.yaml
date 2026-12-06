@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 TOSSI Foundation
+# SPDX-License-Identifier: Apache-2.0
+
 # Code that serializes FAPI structs to the SCF wire, used as evidence for
 # vendor bindings: the order in which a pack function writes struct members is
 # that implementation's own statement of which member is which wire field.

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 TOSSI Foundation
+# SPDX-License-Identifier: Apache-2.0
+
 """Semantic search over the knowledge base (Qdrant + an embedding model).
 
 Chunks are built from Postgres, never from raw files, so every hit carries the URN of

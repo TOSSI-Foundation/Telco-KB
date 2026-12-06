@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 TOSSI Foundation
+# SPDX-License-Identifier: Apache-2.0
+
 """Extract wire sequences from C pack functions with libclang.
 
 A pack function writes struct members to the wire one call at a time

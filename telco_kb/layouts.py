@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 TOSSI Foundation
+# SPDX-License-Identifier: Apache-2.0
+
 """Extract FAPI struct, union and enum layouts with libclang.
 
 For every source and build profile in fapi_roots.yaml, the root headers are

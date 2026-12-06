@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 TOSSI Foundation
+# SPDX-License-Identifier: Apache-2.0
+
 """Index the logging call sites of every source (log_sources.yaml) into log_statement.
 
 Scanning is lexical: comments are blanked and string literals masked so that call

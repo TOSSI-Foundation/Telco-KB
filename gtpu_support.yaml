@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 TOSSI Foundation
+# SPDX-License-Identifier: Apache-2.0
+
 # Where each UPF / gNB implements GTP-U (TS 29.281) and the NG-U PDU Session Container
 # (TS 38.415) it carries in extension header 0x85. gtpu_support.py reads it.
 #   role:    upf (sends DL frames, handles UL) or ran (the reverse); the default frame when a

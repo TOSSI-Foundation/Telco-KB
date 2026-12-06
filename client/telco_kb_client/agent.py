@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 TOSSI Foundation
+# SPDX-License-Identifier: Apache-2.0
+
 """Tool-calling agent over the telco-kb MCP server, with any OpenAI-compatible chat model.
 
 The model gets the tools the MCP server lists, calls them in a loop (at most max_steps

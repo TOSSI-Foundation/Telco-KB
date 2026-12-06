@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 TOSSI Foundation
+# SPDX-License-Identifier: Apache-2.0
+
 """Fetch the latest code of every upstream source listed in sources.yaml.
 
 Each repo is cloned at depth 1 from its default branch (no history, no tags,

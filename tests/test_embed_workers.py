@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 TOSSI Foundation
+# SPDX-License-Identifier: Apache-2.0
+
 """index() spreads batches over every embed server; a server that fails hands its batch back."""
 from contextlib import contextmanager
 

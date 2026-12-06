@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 TOSSI Foundation
+# SPDX-License-Identifier: Apache-2.0
+
 # Logging call sites indexed by log_index.py. For each source: the files to scan and the
 # logging APIs with the position of their format argument (0-based), its style, and the
 # level (fixed, or read from an argument through level_map). Signatures are taken from the

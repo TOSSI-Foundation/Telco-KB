@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 TOSSI Foundation
+# SPDX-License-Identifier: Apache-2.0
+
 """Wire sequences from C++ writer-style serializers (OCUDU fork lib/fapi/serialization).
 
   w.write_u16(pdu.pdu_index)          one write of a member, width from write_methods

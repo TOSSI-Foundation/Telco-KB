@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 TOSSI Foundation
+# SPDX-License-Identifier: Apache-2.0
+
 # Rebuild the knowledge base end to end, in dependency order.
 # Each step is incremental/idempotent; reviewed knowledge is never overwritten.
 set -euo pipefail

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 TOSSI Foundation
+# SPDX-License-Identifier: Apache-2.0
+
 """Parse 3GPP specification .docx files into clauses and tables.
 
 3GPP documents use fixed paragraph styles: "Heading 1".."Heading 9" and "H6"

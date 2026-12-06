@@ -1,3 +1,6 @@
+-- SPDX-FileCopyrightText: 2026 TOSSI Foundation
+-- SPDX-License-Identifier: Apache-2.0
+
 -- Which protocol library version each Go network function builds with (go.mod), and where
 -- each core's NF code sends or handles a canonical IE (ie_usage.py).
 CREATE TABLE code_dependency (

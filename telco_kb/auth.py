@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 TOSSI Foundation
+# SPDX-License-Identifier: Apache-2.0
+
 """Bearer-token access to the knowledge API.
 
 Every request to the REST and MCP servers must carry `Authorization: Bearer <token>`.

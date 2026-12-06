@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 TOSSI Foundation
+# SPDX-License-Identifier: Apache-2.0
+
 """What each UPF / gNB implements of GTP-U (TS 29.281) and the PDU Session Container (TS 38.415).
 
 Per implementation (gtpu_support.yaml): the constants its code defines for GTP-U message

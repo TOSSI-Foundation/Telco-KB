@@ -1,3 +1,6 @@
+-- SPDX-FileCopyrightText: 2026 TOSSI Foundation
+-- SPDX-License-Identifier: Apache-2.0
+
 -- Bearer tokens for the knowledge API (REST and MCP). Only the SHA-256 of a token is
 -- stored; the token itself is shown once when it is created (python -m telco_kb.auth add).
 CREATE TABLE api_token (

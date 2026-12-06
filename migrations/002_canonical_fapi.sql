@@ -1,3 +1,6 @@
+-- SPDX-FileCopyrightText: 2026 TOSSI Foundation
+-- SPDX-License-Identifier: Apache-2.0
+
 -- Canonical FAPI schema, built from the SCF specification tables.
 --
 -- Every Field/Type/Description table of an SCF document is a structure

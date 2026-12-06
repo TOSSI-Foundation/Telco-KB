@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 TOSSI Foundation
+# SPDX-License-Identifier: Apache-2.0
+
 """Evaluate vendor bindings and export a review sheet.
 
 Checks that need no labelled data:

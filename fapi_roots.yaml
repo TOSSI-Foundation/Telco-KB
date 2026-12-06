@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 TOSSI Foundation
+# SPDX-License-Identifier: Apache-2.0
+
 # Where FAPI types live in each source, and the build profiles to parse them under.
 # Every profile cites the build-system line it was taken from.
 #

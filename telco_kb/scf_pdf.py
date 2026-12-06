@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 TOSSI Foundation
+# SPDX-License-Identifier: Apache-2.0
+
 """Parse SCF specification PDFs into clauses and tables.
 
 Clauses come from the PDF bookmark tree. Tables come from pdfplumber's ruled

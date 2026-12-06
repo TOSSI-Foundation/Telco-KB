@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 TOSSI Foundation
+# SPDX-License-Identifier: Apache-2.0
+
 # Upstream sources ingested by the telco-kb knowledge base.
 # Only the latest code of each default branch is fetched (depth 1, no history).
 # Every fetch records the resolved commit in <data_root>/sources/manifest.json.

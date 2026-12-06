@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 TOSSI Foundation
+# SPDX-License-Identifier: Apache-2.0
+
 # Fetch the headers the parsers need that are not part of the cloned sources.
 #   clang-resource-18  clang's builtin headers (stddef.h, ...) matching the libclang wheel
 #                      pinned in pyproject.toml; the wheel ships libclang.so without them.

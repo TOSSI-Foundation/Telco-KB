@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 TOSSI Foundation
+# SPDX-License-Identifier: Apache-2.0
+
 # Exact versions from the .venv this was developed against (runtime closure of
 # pyyaml, psycopg[binary], fastapi, uvicorn, mcp). Regenerate when the venv changes.
 annotated-doc==0.0.5

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 TOSSI Foundation
+# SPDX-License-Identifier: Apache-2.0
+
 """Canonical PFCP (TS 29.244) and GTP-U (TS 29.281), newest ingested version, from the ingested spec tables.
 
 Both specs list message types in one table, IE types in another, and the IEs of each

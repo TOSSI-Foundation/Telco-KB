@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 TOSSI Foundation
+# SPDX-License-Identifier: Apache-2.0
+
 """ie_usage.cpp_write: which OCUDU ASN.1 member accesses write the IE (sends) and which read it."""
 from telco_kb.ie_usage import CPP_MEMBER, cpp_write
 

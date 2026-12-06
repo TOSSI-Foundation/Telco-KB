@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 TOSSI Foundation
+# SPDX-License-Identifier: Apache-2.0
+
 """Register fetched sources in the version registry.
 
 Reads <data_root>/sources/manifest.json and upserts stack, repo and

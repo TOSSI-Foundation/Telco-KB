@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 TOSSI Foundation
+# SPDX-License-Identifier: Apache-2.0
+
 """Load the specs recorded in <data_root>/specs/manifest.json into Postgres.
 
 SCF and O-RAN PDFs go through scf_pdf (bookmark or heading-line clauses + ruled

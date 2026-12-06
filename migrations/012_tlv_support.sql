@@ -1,3 +1,6 @@
+-- SPDX-FileCopyrightText: 2026 TOSSI Foundation
+-- SPDX-License-Identifier: Apache-2.0
+
 -- P5 TLV support per implementation build: for every PARAM/CONFIG tag, whether the build
 -- sends it (its pack code writes the tag) and what its parser does with it:
 --   applied    the value is stored into a member

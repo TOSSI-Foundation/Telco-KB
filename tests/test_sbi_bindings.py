@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 TOSSI Foundation
+# SPDX-License-Identifier: Apache-2.0
+
 """Model extraction for the three model formats. Run: .venv/bin/python tests/test_sbi_bindings.py"""
 
 import tempfile

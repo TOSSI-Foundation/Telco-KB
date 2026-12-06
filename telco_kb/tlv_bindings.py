@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 TOSSI Foundation
+# SPDX-License-Identifier: Apache-2.0
+
 """Bind P5 TLV members to canonical fields by tag value.
 
 Tag facts (tag_facts.py) say which member a tag is packed from or decoded into; the

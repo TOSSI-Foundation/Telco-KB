@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 TOSSI Foundation
+# SPDX-License-Identifier: Apache-2.0
+
 """REST client for telco-kb. Every call needs a bearer token issued by the knowledge-base
 operator. Settings: TELCO_KB_URL (default http://127.0.0.1:16080) and TELCO_KB_TOKEN."""
 

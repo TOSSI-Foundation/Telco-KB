@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 TOSSI Foundation
+# SPDX-License-Identifier: Apache-2.0
+
 """Canonical NGAP (TS 38.413), F1AP (TS 38.473) and E1AP (TS 37.483) from the ASN.1 in the
 ingested spec clauses 9.4.x (the same layout in all three; only the class prefix differs).
 

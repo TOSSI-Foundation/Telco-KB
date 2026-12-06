@@ -1,3 +1,6 @@
+-- SPDX-FileCopyrightText: 2026 TOSSI Foundation
+-- SPDX-License-Identifier: Apache-2.0
+
 -- Vendor bindings: implementation struct members bound to canonical FAPI fields.
 --
 -- A structure_binding records which implementation sequence (a pack function's

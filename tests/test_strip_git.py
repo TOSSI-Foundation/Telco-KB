@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 TOSSI Foundation
+# SPDX-License-Identifier: Apache-2.0
+
 """fetch.strip_git removes a clone's .git dir and its submodules' .git files. Run: .venv/bin/python tests/test_strip_git.py"""
 
 import tempfile

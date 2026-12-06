@@ -1,3 +1,6 @@
+-- SPDX-FileCopyrightText: 2026 TOSSI Foundation
+-- SPDX-License-Identifier: Apache-2.0
+
 -- Log statements: every logging call site in the indexed code (OAI LOG_*, Aerial NVLOG*,
 -- OCUDU logger.* / report_* / asserts, xFAPI SM_Logs), so a runtime log line can be traced
 -- to the code that printed it, the FAPI fields its arguments carry and the known quirks.

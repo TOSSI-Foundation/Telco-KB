@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 TOSSI Foundation
+# SPDX-License-Identifier: Apache-2.0
+
 """Canonical 5G core service APIs (SBI) from the 3GPP OpenAPI files.
 
 Every TS 29.5xx / 32.291 archive ships the OpenAPI YAML of its services. Each schema in
