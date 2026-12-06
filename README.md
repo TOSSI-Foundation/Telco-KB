@@ -1,13 +1,34 @@
-# telco-kb
+<!--
+SPDX-FileCopyrightText: 2026 TOSSI Foundation
+SPDX-License-Identifier: Apache-2.0
+-->
 
-**A telecom knowledge base for AI agents.** telco-kb gives an agent the telecom specifications
-and the code of the open-source RAN stacks and 5G cores. It serves them over **MCP** and
-**REST**, with a citation on every result: a spec clause, a table or a `repo:file:line`.
+<p align="center">
+  <img src="docs/images/tossi_logo.png" width="96" alt="TOSSI logo">
+</p>
+
+<h1 align="center">TOSSI-Telco-KB</h1>
+
+<p align="center">
+  A telecom knowledge base for AI agents.
+</p>
+
+<p align="center">
+  <a href="https://huggingface.co/datasets/tossifoundation/telco-kb"><b>Prebuilt data</b></a>
+  &nbsp;·&nbsp;
+  <a href="https://huggingface.co/datasets/tossifoundation/telco-kb-specs">Raw specs</a>
+  &nbsp;·&nbsp;
+  <a href="#connect-an-agent">Connect an agent</a>
+</p>
+
+## Overview
+
+telco-kb gives an agent the telecom specifications and the code of the open-source RAN stacks
+and 5G cores. It serves them over **MCP** and **REST**, with a citation on every result: a spec
+clause, a table or a `repo:file:line`.
 
 Answers stay grounded in the source and can be checked, instead of being recalled from model
 memory.
-
----
 
 ## What's inside
 
@@ -83,13 +104,33 @@ The `Agent` loop works with any OpenAI-compatible model that supports tool calli
 
 **Requirements**
 - Docker
-- Python ≥ 3.10
-- About 100 GB of disk
+- Python ≥ 3.10 and Go (for the Zoekt code search)
 - An OpenAI-compatible embeddings endpoint serving `qwen3-embedding:8b`, for example Ollama on
   a GPU
+- About 60 GB of disk with the prebuilt data, about 100 GB for a full build
+
+### Quick start: prebuilt data
+
+The [Hugging Face release](https://huggingface.co/datasets/tossifoundation/telco-kb) holds this
+code plus a built knowledge base: the database, the vectors, the source code and the code index
+(about 26 GB).
 
 ```bash
-git clone <repo-url> telco-kb && cd telco-kb
+pip install huggingface_hub                              # the hf command
+hf download tossifoundation/telco-kb --repo-type dataset --local-dir telco-kb && cd telco-kb
+python3 -m venv .venv && .venv/bin/pip install -e . -e "./client[agent]"
+
+scripts/setup_search.sh                                  # Zoekt
+cp deploy/.env.example deploy/.env                       # set the embeddings endpoint
+scripts/restore.sh                                       # Postgres, Qdrant, code, code index
+scripts/serve.sh                                         # REST :16080 · MCP :16081
+.venv/bin/python -m telco_kb.auth add <client-name>      # issue a token (shown once)
+```
+
+### Build from source
+
+```bash
+git clone https://github.com/TOSSI-Foundation/TOSSI-Telco-KB.git telco-kb && cd telco-kb
 python3 -m venv .venv && .venv/bin/pip install -e . -e "./client[agent]"
 
 scripts/setup_toolchain.sh && scripts/setup_search.sh   # parser headers, Zoekt
@@ -106,8 +147,10 @@ embeds about 1.4M chunks, which takes a few days on a single GPU.
 
 **Documents you supply**
 
-3GPP, IETF and ETSI documents and all source code are downloaded automatically. Two sets need
-an account with the publisher, so you download them yourself:
+3GPP, IETF and ETSI documents and all source code are downloaded automatically. To skip that
+download, get the raw 3GPP, ETSI and IETF files from
+[telco-kb-specs](https://huggingface.co/datasets/tossifoundation/telco-kb-specs) into
+`kb_data/specs`. Two sets need an account with the publisher, so you download them yourself:
 
 | Source | Why | Place the files in |
 |---|---|---|
@@ -135,7 +178,7 @@ client/        Python client: REST, MCP agent loop, citation checker
 skill/         Agent Skill: tool guide and citation rules
 deploy/        docker compose: Postgres, Zoekt, Qdrant, API servers
 migrations/    Postgres schema
-scripts/       toolchain setup, pipeline, serve
+scripts/       toolchain setup, pipeline, restore, serve
 examples/      MCP config, Python and curl examples
 tests/         pytest tests
 *.yaml         sources, specs and extraction settings
