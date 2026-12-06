@@ -51,10 +51,11 @@ def index(only=None):
             "Branches": [{"Name": e["branch"], "Version": e["commit"]}],
             "RawConfig": {"stack": key.split("/")[0], "commit": e["commit"],
                           "branch": e["branch"], "url": e["url"]}}))
-        # sources are plain files (fetch strips .git); branch and commit come from the meta
+        # sources are plain files (fetch strips .git); branch and commit come from the meta.
+        # The path is given relative to the data root, so no machine path lands in the shard.
         r = subprocess.run([str(ZOEKT_BIN / "zoekt-index"), "-index", str(INDEX_DIR),
-                            "-disable_ctags", "-meta", str(meta), str(path)],
-                           capture_output=True, text=True)
+                            "-disable_ctags", "-meta", str(meta), e["path"]],
+                           cwd=config.DATA_ROOT, capture_output=True, text=True)
         if r.returncode:
             failed += 1
             print(f"[error] {key}: {r.stderr.strip()[-400:]}", file=sys.stderr)
