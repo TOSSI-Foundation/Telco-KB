@@ -130,7 +130,7 @@ scripts/serve.sh                                         # REST :16080 · MCP :1
 ### Build from source
 
 ```bash
-git clone https://github.com/TOSSI-Foundation/TOSSI-Telco-KB.git telco-kb && cd telco-kb
+git clone https://github.com/TOSSI-Foundation/Telco-KB.git telco-kb && cd telco-kb
 python3 -m venv .venv && .venv/bin/pip install -e . -e "./client[agent]"
 
 scripts/setup_toolchain.sh && scripts/setup_search.sh   # parser headers, Zoekt

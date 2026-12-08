@@ -16,7 +16,7 @@ agent = ["mcp>=2.0"]
 telco-kb-agent = "telco_kb_client.agent:main"
 
 [project.urls]
-Homepage = "https://github.com/TOSSI-Foundation/TOSSI-Telco-KB"
+Homepage = "https://github.com/TOSSI-Foundation/Telco-KB"
 Dataset = "https://huggingface.co/datasets/tossifoundation/telco-kb"
 
 [build-system]
